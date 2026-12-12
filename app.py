@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 # ============================================================
 #  MARAWAN'S OBF (ULTIMATE) - V1.1 / V1.2 / V1.3
-#  UI: SLAXER Style | Tools: Goofy + Luraph + Centurion + Moonveil + VM-POLSEC + AntiDumper
+#  UI: Pure Black + White Borders | Output: OBF BY MARAWAN.lua
 # ============================================================
 import hashlib
 import random
 import re
-import base64
 from flask import Flask, request, jsonify
 
 # ============================================================
@@ -108,11 +107,10 @@ def generate_cipher():
 # ============================================================
 #  🛡️ LUA LOADERS (v1.1, v1.2, v1.3)
 # ============================================================
-
 def build_v1_1(code, cipher):
     c_bytes = cipher.encrypt_bytes(code.encode('utf-8'))
     data = ','.join(str(b) for b in c_bytes)
-    return f"""--[[ OBF SAMPLE BY MARAWAN | MODE: v1.1 BASIC ]]
+    return f"""--[[ OBF BY MARAWAN | MODE: v1.1 BASIC ]]
 local _d={{{data}}}
 local _s={cipher.seed} local _m={cipher.multiplier} local _i={cipher.increment}
 local _n1={cipher.noise_key_1} local _n2={cipher.noise_key_2} local _n3={cipher.noise_key_3}
@@ -137,7 +135,6 @@ return _fn()
 """
 
 def build_v1_2(code, cipher):
-    # v1.2: Adds Anti-Dumper + Split Strings + Env Checks
     c_bytes = cipher.encrypt_bytes(code.encode('utf-8'))
     data = ','.join(str(b) for b in c_bytes)
     guard = r"""
@@ -153,7 +150,7 @@ local function _g()
 end
 if not _g() then return end
 """
-    return f"""--[[ OBF SAMPLE BY MARAWAN | MODE: v1.2 ADVANCED ]]
+    return f"""--[[ OBF BY MARAWAN | MODE: v1.2 ADVANCED ]]
 {guard}
 local _d={{{data}}}
 local _s={cipher.seed} local _m={cipher.multiplier} local _i={cipher.increment}
@@ -179,10 +176,7 @@ return _fn()
 """
 
 def build_v1_3(code, cipher):
-    # v1.3: Adds Goofy-Style Opaque Predicates + Luraph-Style VM State Machine + Heavy Anti-Tamper
     c_bytes = cipher.encrypt_bytes(code.encode('utf-8'))
-    
-    # Split data to make it harder to dump
     chunks = [c_bytes[i:i+15] for i in range(0, len(c_bytes), 15)]
     chunk_str = "local _chunks = {\n"
     for c in chunks:
@@ -203,8 +197,7 @@ end
 if not _checkIntegrity() then return end
 """
 
-    # Control Flow Flattening simulation (Look like Goofy/Luraph VM)
-    loader = f"""--[[ OBF SAMPLE BY MARAWAN | MODE: v1.3 MAXIMUM ]]
+    return f"""--[[ OBF BY MARAWAN | MODE: v1.3 MAXIMUM ]]
 {guard}
 local _state = 1
 local _junk = 0
@@ -244,41 +237,35 @@ while true do
     end
 end
 """
-    return loader
 
-# ============================================================
-#  🔍 ANALYZER (Luraph, Goofy, Moonveil, Centurion, Luarmor)
-# ============================================================
 def analyze_code(code):
     findings = []
     low = code.lower()
     
-    # Luraph/Goofy Strings check (From your dump)
     if "luraph" in low or "lph_no_upvalues" in low:
-        findings.append("🔥 Luraph Protection Detected (v15.x)")
-    if "goofyscator" in low or "packedprogram" in low or "guardtoken" in low:
+        findings.append("🔥 Luraph Protection Detected")
+    if "goofyscator" in low or "packedprogram" in low:
         findings.append("🛡️ Goofy Guard Detected")
     if "centurion" in low or "vm_register_integrity" in low:
         findings.append("⚔️ Centurion VM Detected")
-    if "moonveil" in low or "chacha" in low or "base85" in low:
+    if "moonveil" in low or "chacha" in low:
         findings.append("🌙 Moonveil Crypto Detected")
     
-    # Luarmor / Anti-Dumper checks
     dumpers = ["getscriptbytecode", "getreg", "saveinstance", "hookfunction", "decompile"]
     if any(d in low for d in dumpers):
         findings.append("🚫 Anti-Dump Measures Detected")
         
-    # Generic VM
     if "opcode" in low or "state ==" in low or "vm" in low:
         findings.append("⚙️ Virtual Machine (VM) Structure Detected")
 
     if not findings:
-        findings.append("🟢 No known heavy obfuscation detected. Clean or basic script.")
+        findings.append("🟢 No known heavy obfuscation detected (Clean).")
         
     return "\n".join(findings)
 
+
 # ============================================================
-#  🌐 FLASK APP & UI (SLAXER STYLE)
+#  🌐 FLASK APP & UI (PURE BLACK + WHITE BORDERS)
 # ============================================================
 app = Flask(__name__)
 
@@ -287,105 +274,74 @@ HTML_PAGE = r"""<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MARAWAN'S OBF</title>
+<title>MARAWAN'S OBFUSCATOR</title>
 <style>
-    :root { --bg: #0a0a0c; --panel: #121216; --border: #2a2a35; --accent: #6b46c1; --text: #e2e8f0; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+    body { background: #000000; color: #ffffff; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 40px 20px; }
     
-    /* Navbar */
-    nav { background: #0d0d11; border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 20px; height: 60px; }
-    .logo { font-size: 1.2rem; font-weight: bold; display: flex; align-items: center; gap: 10px; margin-right: 40px; }
-    .logo-icon { width: 30px; height: 30px; background: linear-gradient(135deg, #ff0055, #6b46c1); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
-    .nav-links { display: flex; gap: 10px; }
-    .nav-links a { color: #888; text-decoration: none; padding: 10px 20px; border-radius: 8px; font-weight: 500; transition: 0.2s; }
-    .nav-links a.active, .nav-links a:hover { background: #1a1a22; color: #fff; }
+    .container { width: 100%; max-width: 800px; display: flex; flex-direction: column; gap: 15px; }
     
-    /* Main Content */
-    .container { max-width: 1000px; margin: 40px auto; padding: 0 20px; width: 100%; flex: 1; }
-    h1 { font-size: 2.5rem; margin-bottom: 10px; }
-    .subtitle { color: #888; margin-bottom: 30px; font-size: 1.1rem; line-height: 1.5; }
+    /* Upload Button - Opacity 0.3 with White Border */
+    .upload-btn { 
+        background: #000; color: #fff; border: 1px solid #ffffff; padding: 15px; 
+        border-radius: 8px; font-size: 16px; cursor: pointer; 
+        opacity: 0.3; transition: 0.3s; text-align: center; 
+    }
+    .upload-btn:hover { opacity: 1; background: #111; }
     
-    /* Tool Box */
-    .tool-box { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
-    .tool-header { padding: 15px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: #15151a; }
-    .tool-title { font-size: 1rem; font-weight: bold; color: #ccc; letter-spacing: 1px; }
-    .btn-sm { background: #2a2a35; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: bold; transition: 0.2s; }
-    .btn-sm:hover { background: #3a3a45; }
+    /* Input Textarea - White Border */
+    textarea { 
+        width: 100%; height: 300px; background: #000; color: #fff; 
+        border: 1px solid #ffffff; padding: 15px; border-radius: 8px; 
+        font-family: 'Consolas', monospace; font-size: 14px; resize: vertical; outline: none; 
+    }
+    textarea:focus { border-color: #aaaaaa; }
     
-    /* Text Area */
-    .editor-container { position: relative; }
-    textarea { width: 100%; height: 350px; background: #0d0d11; color: #a78bfa; border: none; padding: 20px; font-family: 'Consolas', monospace; font-size: 14px; resize: vertical; outline: none; }
+    /* Obfuscate Button */
+    .obf-btn { 
+        background: #ffffff; color: #000000; border: 1px solid #ffffff; padding: 18px; 
+        border-radius: 8px; font-size: 18px; font-weight: bold; cursor: pointer; 
+        transition: 0.3s; text-transform: uppercase; letter-spacing: 2px;
+    }
+    .obf-btn:hover { background: #cccccc; border-color: #cccccc; }
+    .obf-btn:disabled { background: #000; color: #666; border-color: #666; cursor: not-allowed; }
     
-    /* Controls */
-    .controls { padding: 20px; background: #15151a; border-top: 1px solid var(--border); display: flex; gap: 20px; align-items: center; justify-content: space-between; }
-    .mode-select { display: flex; align-items: center; gap: 10px; }
-    select { background: #0d0d11; color: #fff; border: 1px solid var(--border); padding: 10px 15px; border-radius: 6px; outline: none; font-weight: bold; cursor: pointer; }
-    .btn-primary { background: var(--accent); color: #fff; border: none; padding: 12px 30px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 1rem; transition: 0.2s; flex: 1; max-width: 250px;}
-    .btn-primary:hover { background: #7c3aed; transform: translateY(-1px); }
-    .btn-primary:disabled { background: #333; color: #666; cursor: not-allowed; }
+    /* Mode Selector - White Border */
+    .mode-container { display: flex; justify-content: space-between; align-items: center; }
+    select { background: #000; color: #fff; border: 1px solid #ffffff; padding: 10px; border-radius: 8px; outline: none; cursor: pointer; font-size: 14px; width: 100%; }
     
-    /* Output */
-    .output-box { margin-top: 30px; display: none; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
-    .output-header { padding: 15px 20px; background: #15151a; border-bottom: 1px solid var(--border); font-weight: bold; color: #00ff88; display: flex; justify-content: space-between;}
-    .output-content { padding: 20px; font-family: 'Consolas', monospace; color: #e2e8f0; font-size: 13px; white-space: pre-wrap; max-height: 400px; overflow-y: auto; }
-    
-    .status-badge { display: inline-block; padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: bold; background: #142e1a; color: #00ff88; border: 1px solid #00ff88; margin-bottom: 20px; }
+    /* Output - White Border */
+    .output-box { 
+        display: none; background: #000; border: 1px solid #ffffff; 
+        padding: 20px; border-radius: 8px; color: #00ff00; 
+        font-family: 'Consolas', monospace; font-size: 13px; white-space: pre-wrap; 
+        max-height: 400px; overflow-y: auto; 
+    }
 </style>
 </head>
 <body>
 
-<nav>
-    <div class="logo"><div class="logo-icon">M</div> MARAWAN</div>
-    <div class="nav-links">
-        <a href="#">Home</a>
-        <a href="#" class="active">Tools</a>
-        <a href="#">API Docs</a>
-        <a href="#">Credits</a>
-    </div>
-</nav>
-
 <div class="container">
-    <h1>Tools</h1>
-    <p class="subtitle">
-        Ultimate Obfuscation Engine — VM-POLSEC + Goofy + Luraph + Anti-Dump + Centurion.<br>
-        Upload or paste your Lua script to protect it.
-    </p>
+    <!-- Upload Button -->
+    <input type="file" id="fileInput" style="display:none" onchange="loadFile(event)">
+    <button class="upload-btn" onclick="document.getElementById('fileInput').click()">UPLOAD FILE (.lua)</button>
 
-    <div class="status-badge">● ✅ Connected — MARAWAN Engine Ready</div>
+    <!-- Input -->
+    <textarea id="codeInput" placeholder="-- Paste your Lua code here..."></textarea>
 
-    <div class="tool-box">
-        <div class="tool-header">
-            <span class="tool-title">INPUT</span>
-            <div>
-                <input type="file" id="fileInput" style="display:none" onchange="loadFile(event)">
-                <button class="btn-sm" onclick="document.getElementById('fileInput').click()">⬆ Upload</button>
-                <button class="btn-sm" onclick="document.getElementById('codeInput').value=''">🗑 Clear</button>
-            </div>
-        </div>
-        <div class="editor-container">
-            <textarea id="codeInput" placeholder="-- Paste your Lua script here..."></textarea>
-        </div>
-        <div class="controls">
-            <div class="mode-select">
-                <label for="modeSelect">Protection Level:</label>
-                <select id="modeSelect">
-                    <option value="v1.1">v1.1 — Basic (VM-POLSEC)</option>
-                    <option value="v1.2">v1.2 — Advanced (+ Anti-Dumper)</option>
-                    <option value="v1.3" selected>v1.3 — Maximum (+ Goofy/Luraph VM)</option>
-                </select>
-            </div>
-            <button class="btn-primary" id="btnProtect" onclick="protectCode()">🔐 PROTECT</button>
-        </div>
+    <!-- Mode & Obfuscate -->
+    <div class="mode-container">
+        <select id="modeSelect">
+            <option value="v1.1">Mode: v1.1 (Basic)</option>
+            <option value="v1.2">Mode: v1.2 (Advanced)</option>
+            <option value="v1.3" selected>Mode: v1.3 (Maximum)</option>
+        </select>
     </div>
+    
+    <button class="obf-btn" id="btnObf" onclick="obfuscate()">OBFUSCATE</button>
 
-    <div class="output-box" id="outputBox">
-        <div class="output-header">
-            <span>OUTPUT — OBF_SAMPLE_BY_MARAWAN.lua</span>
-            <span id="statusText"></span>
-        </div>
-        <div class="output-content" id="outputContent"></div>
-    </div>
+    <!-- Output -->
+    <div class="output-box" id="outputBox"></div>
 </div>
 
 <script>
@@ -399,24 +355,22 @@ function loadFile(event) {
     reader.readAsText(file);
 }
 
-async function protectCode() {
+async function obfuscate() {
     const code = document.getElementById('codeInput').value;
     const mode = document.getElementById('modeSelect').value;
-    const btn = document.getElementById('btnProtect');
+    const btn = document.getElementById('btnObf');
     const outBox = document.getElementById('outputBox');
-    const outContent = document.getElementById('outputContent');
-    const statusText = document.getElementById('statusText');
 
     if (!code.trim()) {
-        alert("Please paste or upload a script first!");
+        alert("Please upload or paste a script first!");
         return;
     }
 
     btn.disabled = true;
-    btn.innerText = "PROTECTING...";
+    btn.innerText = "OBFUSCATING...";
     outBox.style.display = "block";
-    outContent.innerText = "Analyzing and encrypting... Please wait.";
-    statusText.innerText = "";
+    outBox.innerText = "Processing and encrypting...\nPlease wait.";
+    outBox.style.color = "#fff";
 
     try {
         const res = await fetch('/protect', {
@@ -427,32 +381,29 @@ async function protectCode() {
         const data = await res.json();
 
         if (data.error) {
-            outContent.innerText = "ERROR: " + data.error;
-            statusText.innerText = "❌ Failed";
-            statusText.style.color = "#ff4444";
+            outBox.innerText = "ERROR: " + data.error;
+            outBox.style.color = "#ff4444";
         } else {
-            outContent.innerText = data.report;
-            statusText.innerText = "✅ Protected Successfully";
-            statusText.style.color = "#00ff88";
+            outBox.innerText = data.report;
+            outBox.style.color = "#00ff00";
             
-            // Auto-download
+            // Auto-download file
             const blob = new Blob([data.obfuscated], {type: 'text/plain'});
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = 'OBF_SAMPLE_BY_MARAWAN.lua';
+            a.download = 'OBF BY MARAWAN.lua';
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
         }
     } catch (e) {
-        outContent.innerText = "Network Error: " + e.message;
-        statusText.innerText = "❌ Failed";
-        statusText.style.color = "#ff4444";
+        outBox.innerText = "Network Error: " + e.message;
+        outBox.style.color = "#ff4444";
     } finally {
         btn.disabled = false;
-        btn.innerText = "🔐 PROTECT";
+        btn.innerText = "OBFUSCATE";
     }
 }
 </script>
@@ -474,7 +425,7 @@ def protect():
         if not code.strip():
             return jsonify({'error': 'Empty code.'}), 400
 
-        # 1. Analyze first
+        # 1. Analyze
         analysis = analyze_code(code)
 
         # 2. Encrypt based on mode
@@ -489,22 +440,15 @@ def protect():
 
         # 3. Build Report
         report = []
-        report.append("==========================================")
-        report.append("      MARAWAN'S OBF — PROTECTION REPORT   ")
-        report.append("==========================================")
-        report.append(f"Target Mode : {mode.upper()}")
-        report.append(f"Input Size  : {len(code)} bytes")
-        report.append(f"Output Size : {len(obf_lua)} bytes")
+        report.append("=== MARAWAN'S OBFUSCATOR ===")
+        report.append(f"Mode     : {mode.upper()}")
+        report.append(f"In Size  : {len(code)} bytes")
+        report.append(f"Out Size : {len(obf_lua)} bytes")
         report.append("")
-        report.append("🛡️ Detection Results (Before Encryption):")
+        report.append("--- ANALYSIS ---")
         report.append(analysis)
         report.append("")
-        report.append("🔐 Cipher Details:")
-        report.append(f"Variant     : {cipher.variant}")
-        report.append(f"Seed        : {cipher.seed}")
-        report.append(f"Byte Key    : {cipher.byte_key}")
-        report.append("")
-        report.append("✅ File 'OBF_SAMPLE_BY_MARAWAN.lua' has been downloaded.")
+        report.append("✅ File 'OBF BY MARAWAN.lua' downloaded.")
         
         return jsonify({
             'report': '\n'.join(report),
@@ -515,4 +459,5 @@ def protect():
         return jsonify({'error': str(e)}), 500
 
 if __name__ == '__main__':
+    print("MARAWAN OBFUSCATOR RUNNING ON http://127.0.0.1:5000")
     app.run(debug=True, port=5000)
