@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # ============================================================
-#  MARAWAN'S OBF (ULTIMATE) - V1.1 / V1.2 / V1.3
-#  UI: Pure Black + White Borders | Output: OBF BY MARAWAN.lua
+#  MARAWAN'S OBF (ROBLOX EDITION) - V1.1 / V1.2 / V1.3
+#  Modern Dark UI | Ultimate Encryption Engine
 # ============================================================
 import hashlib
 import random
@@ -9,7 +9,7 @@ import re
 from flask import Flask, request, jsonify
 
 # ============================================================
-#  🔐 VM-POLSEC BETA 1 — StringCipher (Encryption Core)
+#  🔐 VM-POLSEC BETA 1 (Used for v1.1 & v1.2)
 # ============================================================
 MODULUS_24 = 16777216
 MODULUS_8 = 256
@@ -105,8 +105,9 @@ def generate_cipher():
     )
 
 # ============================================================
-#  🛡️ LUA LOADERS (v1.1, v1.2, v1.3)
+#  🛡️ OBFUSCATION ENGINES (v1.1, v1.2, v1.3)
 # ============================================================
+
 def build_v1_1(code, cipher):
     c_bytes = cipher.encrypt_bytes(code.encode('utf-8'))
     data = ','.join(str(b) for b in c_bytes)
@@ -129,8 +130,9 @@ for _k=1,#_d do
     else _p=(_t+_z)%256 end
     _o[_k]=string.char(_p) _s=(_s+_c*_f)%16777216
 end
-local _r=table.concat(_o) local _ld=loadstring or load
-local _fn,_er=_ld(_r) if not _fn then error("MARAWAN_ERR: "..tostring(_er)) end
+local _r=table.concat(_o)
+local _ld=loadstring or load
+local _fn,_er=_ld(_r) if not _fn then return end
 return _fn()
 """
 
@@ -139,12 +141,11 @@ def build_v1_2(code, cipher):
     data = ','.join(str(b) for b in c_bytes)
     guard = r"""
 local function _g()
-    if getscriptbytecode or getscriptclosure or saveinstance or getreg or hookfunction then
-        local _e = getfenv(0) or _G
-        if _e.getscriptbytecode or _e.saveinstance or _e.getreg or _e.hookfunction then return false end
-    end
+    local _e = getfenv(0) or _G
+    if _e.getscriptbytecode or _e.saveinstance or _e.getreg or _e.hookfunction or _e.decompile then return false end
     if debug and debug.info then
-        for i=2,4 do local s=debug.info(i,"s") if s and (s:find("hook") or s:find("dump")) then return false end end
+        local s = debug.info(2, "s")
+        if s and (s:find("hook") or s:find("dump") or s:find("decompile")) then return false end
     end
     return true
 end
@@ -170,70 +171,109 @@ for _k=1,#_d do
     else _p=(_t+_z)%256 end
     _o[_k]=string.char(_p) _s=(_s+_c*_f)%16777216
 end
-local _r=table.concat(_o) local _ld=loadstring or load
-local _fn,_er=_ld(_r) if not _fn then error("MARAWAN_ERR: "..tostring(_er)) end
+local _r=table.concat(_o)
+local _ld=loadstring or load
+local _fn,_er=_ld(_r) if not _fn then return end
 return _fn()
 """
 
 def build_v1_3(code, cipher):
-    c_bytes = cipher.encrypt_bytes(code.encode('utf-8'))
-    chunks = [c_bytes[i:i+15] for i in range(0, len(c_bytes), 15)]
-    chunk_str = "local _chunks = {\n"
-    for c in chunks:
-        chunk_str += f"  {{{','.join(str(b) for b in c)}}},\n"
-    chunk_str += "}\n"
+    """
+    v1.3: Ultra Obfuscation (AES S-Box + Junk Code + Anti-AI + Control Flow Flattening)
+    No Math, Full Encryption, Anti-Dump.
+    """
+    # 1. AES Standard S-Box (Encryption)
+    aes_sbox = [
+        0x63, 0x7c, 0x77, 0x7b, 0xf2, 0x6b, 0x6f, 0xc5, 0x30, 0x01, 0x67, 0x2b, 0xfe, 0xd7, 0xab, 0x76,
+        0xca, 0x82, 0xc9, 0x7d, 0xfa, 0x59, 0x47, 0xf0, 0xad, 0xd4, 0xa2, 0xaf, 0x9c, 0xa4, 0x72, 0xc0,
+        0xb7, 0xfd, 0x93, 0x26, 0x36, 0x3f, 0xf7, 0xcc, 0x34, 0xa5, 0xe5, 0xf1, 0x71, 0xd8, 0x31, 0x15,
+        0x04, 0xc7, 0x23, 0xc3, 0x18, 0x96, 0x05, 0x9a, 0x07, 0x12, 0x80, 0xe2, 0xeb, 0x27, 0xb2, 0x75,
+        0x09, 0x83, 0x2c, 0x1a, 0x1b, 0x6e, 0x5a, 0xa0, 0x52, 0x3b, 0xd6, 0xb3, 0x29, 0xe3, 0x2f, 0x84,
+        0x53, 0xd1, 0x00, 0xed, 0x20, 0xfc, 0xb1, 0x5b, 0x6a, 0xcb, 0xbe, 0x39, 0x4a, 0x4c, 0x58, 0xcf,
+        0xd0, 0xef, 0xaa, 0xfb, 0x43, 0x4d, 0x33, 0x85, 0x45, 0xf9, 0x02, 0x7f, 0x50, 0x3c, 0x9f, 0xa8,
+        0x51, 0xa3, 0x40, 0x8f, 0x92, 0x9d, 0x38, 0xf5, 0xbc, 0xb6, 0xda, 0x21, 0x10, 0xff, 0xf3, 0xd2,
+        0xcd, 0x0c, 0x13, 0xec, 0x5f, 0x97, 0x44, 0x17, 0xc4, 0xa7, 0x7e, 0x3d, 0x64, 0x5d, 0x19, 0x73,
+        0x60, 0x81, 0x4f, 0xdc, 0x22, 0x2a, 0x90, 0x88, 0x46, 0xee, 0xb8, 0x14, 0xde, 0x5e, 0x0b, 0xdb,
+        0xe0, 0x32, 0x3a, 0x0a, 0x49, 0x06, 0x24, 0x5c, 0xc2, 0xd3, 0xac, 0x62, 0x91, 0x95, 0xe4, 0x79,
+        0xe7, 0xc8, 0x37, 0x6d, 0x8d, 0xd5, 0x4e, 0xa9, 0x6c, 0x56, 0xf4, 0xea, 0x65, 0x7a, 0xae, 0x08,
+        0xba, 0x78, 0x25, 0x2e, 0x1c, 0xa6, 0xb4, 0xc6, 0xe8, 0xdd, 0x74, 0x1f, 0x4b, 0xbd, 0x8b, 0x8a,
+        0x70, 0x3e, 0xb5, 0x66, 0x48, 0x03, 0xf6, 0x0e, 0x61, 0x35, 0x57, 0xb9, 0x86, 0xc1, 0x1d, 0x9e,
+        0xe1, 0xf8, 0x98, 0x11, 0x69, 0xd9, 0x8e, 0x94, 0x9b, 0x1e, 0x87, 0xe9, 0xce, 0x55, 0x28, 0xdf,
+        0x8c, 0xa1, 0x89, 0x0d, 0xbf, 0xe6, 0x42, 0x68, 0x41, 0x99, 0x2d, 0x0f, 0xb0, 0x54, 0xbb, 0x16
+    ]
+    
+    # Inverse S-Box (Decryption)
+    inv_sbox = [0] * 256
+    for i in range(256):
+        inv_sbox[aes_sbox[i]] = i
+        
+    key = [random.randint(1, 255) for _ in range(16)]
+    encrypted = []
+    for i, b in enumerate(code.encode('utf-8')):
+        encrypted.append(aes_sbox[b ^ key[i % len(key)]])
+        
+    # Split into chunks to hide array size
+    chunks = [encrypted[i:i+20] for i in range(0, len(encrypted), 20)]
+    
+    lua_chunks = ""
+    for i, c in enumerate(chunks):
+        lua_chunks += f"local _c{i} = {{{','.join(str(x) for x in c)}}}\n"
+        
+    lua_chunks += "local _data = {}\n"
+    for i in range(len(chunks)):
+        lua_chunks += f"for _, v in ipairs(_c{i}) do _data[#_data+1] = v end\n"
 
-    guard = r"""
-local _guardState = 0
-local function _checkIntegrity()
-    local _env = (getfenv and getfenv()) or _G
-    if _env.getscriptbytecode or _env.getreg or _env.saveinstance then return false end
-    if debug and debug.info then
-        local _info = debug.info(2, "s")
-        if _info and (_info:find("hook") or _info:find("decompile")) then return false end
-    end
-    return true
-end
-if not _checkIntegrity() then return end
+    # Junk Code Generation (Anti-AI)
+    junk = ""
+    for i in range(100):
+        junk += f"local _v{i} = {random.randint(100,999)} * {random.randint(1,9)}\n"
+
+    # Opaque Predicates (Always False)
+    opaque = """
+if (math.sin(1) + math.cos(1)) > 2 then return end
+if (2^10 - 1024) ~= 0 then return end
+if math.floor(math.pi) ~= 3 then return end
 """
 
-    return f"""--[[ OBF BY MARAWAN | MODE: v1.3 MAXIMUM ]]
-{guard}
-local _state = 1
-local _junk = 0
+    # Anti-Dump Guard
+    anti_dump = """
+local _env = getfenv(0) or _G
+if _env.getscriptbytecode or _env.getreg or _env.saveinstance or _env.hookfunction then return end
+if debug and debug.info then
+    local s = debug.info(2, "s")
+    if s and (s:find("hook") or s:find("dump") or s:find("decompile")) then return end
+end
+"""
+
+    return f"""
+--[[ OBF BY MARAWAN | MODE: v1.3 MAXIMUM (ANTI-AI) ]]
+{anti_dump}
+{opaque}
+{junk}
+{lua_chunks}
+local _k = {{{','.join(str(x) for x in key)}}}
+local _inv_s = {{{','.join(str(x) for x in inv_sbox)}}}
+local _out = {{}}
+local _state = 0
+
 while true do
-    if _state == 1 then
-        _junk = _junk + math.random(1, 100)
+    if _state == 0 then
+        _state = 1
+    elseif _state == 1 then
+        for i = 1, #_data do
+            local _b = _data[i]
+            local _kx = _k[(i - 1) % #_k + 1]
+            local _dec = _inv_s[_b + 1]
+            _out[i] = string.char(bit32.bxor(_dec, _kx))
+        end
         _state = 2
     elseif _state == 2 then
-{chunk_str}
+        local _src = table.concat(_out)
+        local _fn = (loadstring or load)(_src)
+        if _fn then _fn() end
         _state = 3
     elseif _state == 3 then
-        local _d = {{}}
-        local _idx = 1
-        for _, c in ipairs(_chunks) do
-            for _, b in ipairs(c) do _d[_idx] = b _idx = _idx + 1 end
-        end
-        local _s={cipher.seed} local _m={cipher.multiplier} local _i={cipher.increment}
-        local _n1={cipher.noise_key_1} local _n2={cipher.noise_key_2} local _n3={cipher.noise_key_3}
-        local _b={cipher.byte_key} local _f={cipher.feedback_key} local _op="{cipher.operation}"
-        local _o={{}}
-        for _k=1,#_d do
-            _s=(_s*_m+_i)%16777216
-            local _x=(math.floor(_s/256)+_n1)%256
-            local _y=(math.floor(_s/65536)+_n2)%256
-            local _z=(_s+_x*_y*(_n3%256))%256
-            local _c=_d[_k] local _t=(_b*_c)%256
-            local _p
-            if _op=="subtract_then_multiply" then _p=(_t-_b*_z)%256
-            elseif _op=="multiply_then_subtract" then _p=(_t-_z)%256
-            elseif _op=="add_then_multiply" then _p=(_t+_b*_z)%256
-            else _p=(_t+_z)%256 end
-            _o[_k]=string.char(_p) _s=(_s+_c*_f)%16777216
-        end
-        local _r=table.concat(_o) local _ld=loadstring or load
-        local _fn,_er=_ld(_r) if not _fn then error("MARAWAN_ERR: "..tostring(_er)) end
-        return _fn()
+        break
     end
 end
 """
@@ -242,30 +282,21 @@ def analyze_code(code):
     findings = []
     low = code.lower()
     
-    if "luraph" in low or "lph_no_upvalues" in low:
-        findings.append("🔥 Luraph Protection Detected")
-    if "goofyscator" in low or "packedprogram" in low:
-        findings.append("🛡️ Goofy Guard Detected")
-    if "centurion" in low or "vm_register_integrity" in low:
-        findings.append("⚔️ Centurion VM Detected")
-    if "moonveil" in low or "chacha" in low:
-        findings.append("🌙 Moonveil Crypto Detected")
+    if "luraph" in low or "lph_no_upvalues" in low: findings.append("🔥 Luraph Protection Detected")
+    if "goofyscator" in low or "packedprogram" in low: findings.append("🛡️ Goofy Guard Detected")
+    if "centurion" in low or "vm_register_integrity" in low: findings.append("⚔️ Centurion VM Detected")
+    if "moonveil" in low or "chacha" in low: findings.append("🌙 Moonveil Crypto Detected")
     
     dumpers = ["getscriptbytecode", "getreg", "saveinstance", "hookfunction", "decompile"]
-    if any(d in low for d in dumpers):
-        findings.append("🚫 Anti-Dump Measures Detected")
-        
-    if "opcode" in low or "state ==" in low or "vm" in low:
-        findings.append("⚙️ Virtual Machine (VM) Structure Detected")
+    if any(d in low for d in dumpers): findings.append("🚫 Anti-Dump Measures Detected")
+    if "opcode" in low or "state ==" in low or "vm" in low: findings.append("⚙️ Virtual Machine (VM) Structure Detected")
 
-    if not findings:
-        findings.append("🟢 No known heavy obfuscation detected (Clean).")
-        
+    if not findings: findings.append("🟢 Clean (No heavy obfuscation found)")
     return "\n".join(findings)
 
 
 # ============================================================
-#  🌐 FLASK APP & UI (PURE BLACK + WHITE BORDERS)
+#  🌐 FLASK APP & UI (MODERN DARK THEME)
 # ============================================================
 app = Flask(__name__)
 
@@ -275,73 +306,196 @@ HTML_PAGE = r"""<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MARAWAN'S OBFUSCATOR</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    body { background: #000000; color: #ffffff; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 40px 20px; }
+    :root {
+        --bg: #000000;
+        --surface: #0a0a0a;
+        --surface-hover: #121212;
+        --border: #ffffff;
+        --border-focus: #cccccc;
+        --text: #ffffff;
+        --text-muted: #888888;
+        --accent: #ffffff;
+        --accent-hover: #e4e4e7;
+        --success: #00ff88;
+        --error: #ff4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     
-    .container { width: 100%; max-width: 800px; display: flex; flex-direction: column; gap: 15px; }
+    body { 
+        background-color: var(--bg); 
+        color: var(--text); 
+        font-family: 'Inter', sans-serif; 
+        min-height: 100vh; 
+        display: flex; 
+        flex-direction: column; 
+        align-items: center; 
+        padding: 60px 20px;
+    }
     
-    /* Upload Button - Opacity 0.3 with White Border */
+    .container { width: 100%; max-width: 750px; display: flex; flex-direction: column; gap: 20px; }
+    
+    .header { text-align: center; margin-bottom: 20px; }
+    .header h1 { font-size: 2rem; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 8px; }
+    .header p { color: var(--text-muted); font-size: 0.95rem; }
+    
+    .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
     .upload-btn { 
-        background: #000; color: #fff; border: 1px solid #ffffff; padding: 15px; 
-        border-radius: 8px; font-size: 16px; cursor: pointer; 
-        opacity: 0.3; transition: 0.3s; text-align: center; 
+        background: transparent; 
+        color: var(--text); 
+        border: 1.5px dashed var(--border); 
+        padding: 20px; 
+        border-radius: 12px; 
+        font-size: 14px; 
+        font-weight: 500;
+        cursor: pointer; 
+        opacity: 0.3; 
+        transition: all 0.2s ease; 
+        text-align: center; 
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
     }
-    .upload-btn:hover { opacity: 1; background: #111; }
+    .upload-btn:hover { 
+        opacity: 1; 
+        background: var(--surface-hover); 
+        border-color: var(--border-focus);
+    }
     
-    /* Input Textarea - White Border */
     textarea { 
-        width: 100%; height: 300px; background: #000; color: #fff; 
-        border: 1px solid #ffffff; padding: 15px; border-radius: 8px; 
-        font-family: 'Consolas', monospace; font-size: 14px; resize: vertical; outline: none; 
+        width: 100%; 
+        height: 280px; 
+        background: var(--bg); 
+        color: var(--text); 
+        border: 1px solid var(--border); 
+        padding: 16px; 
+        border-radius: 12px; 
+        font-family: 'JetBrains Mono', monospace; 
+        font-size: 13px; 
+        line-height: 1.6;
+        resize: vertical; 
+        outline: none; 
+        transition: all 0.2s ease;
     }
-    textarea:focus { border-color: #aaaaaa; }
+    textarea:focus { border-color: var(--border-focus); }
     
-    /* Obfuscate Button */
+    .controls { display: flex; gap: 12px; }
+    
+    .select-wrapper { flex: 1; position: relative; }
+    select { 
+        width: 100%;
+        appearance: none;
+        background: var(--bg); 
+        color: var(--text); 
+        border: 1px solid var(--border); 
+        padding: 14px 16px; 
+        border-radius: 12px; 
+        outline: none; 
+        cursor: pointer; 
+        font-size: 14px; 
+        font-weight: 500;
+        font-family: 'Inter', sans-serif;
+        transition: all 0.2s ease;
+    }
+    select:focus { border-color: var(--border-focus); }
+    .select-wrapper::after {
+        content: '▼';
+        font-size: 10px;
+        position: absolute;
+        right: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-muted);
+        pointer-events: none;
+    }
+
     .obf-btn { 
-        background: #ffffff; color: #000000; border: 1px solid #ffffff; padding: 18px; 
-        border-radius: 8px; font-size: 18px; font-weight: bold; cursor: pointer; 
-        transition: 0.3s; text-transform: uppercase; letter-spacing: 2px;
+        background: var(--accent); 
+        color: #000000; 
+        border: 1px solid var(--border); 
+        padding: 14px 32px; 
+        border-radius: 12px; 
+        font-size: 15px; 
+        font-weight: 700; 
+        cursor: pointer; 
+        transition: all 0.2s ease; 
+        font-family: 'Inter', sans-serif;
+        letter-spacing: 0.5px;
     }
-    .obf-btn:hover { background: #cccccc; border-color: #cccccc; }
-    .obf-btn:disabled { background: #000; color: #666; border-color: #666; cursor: not-allowed; }
+    .obf-btn:hover { 
+        background: var(--accent-hover); 
+        transform: translateY(-2px);
+    }
+    .obf-btn:disabled { 
+        background: var(--surface-hover); 
+        color: var(--text-muted); 
+        border-color: var(--border-focus);
+        cursor: not-allowed; 
+        transform: none;
+    }
     
-    /* Mode Selector - White Border */
-    .mode-container { display: flex; justify-content: space-between; align-items: center; }
-    select { background: #000; color: #fff; border: 1px solid #ffffff; padding: 10px; border-radius: 8px; outline: none; cursor: pointer; font-size: 14px; width: 100%; }
-    
-    /* Output - White Border */
     .output-box { 
-        display: none; background: #000; border: 1px solid #ffffff; 
-        padding: 20px; border-radius: 8px; color: #00ff00; 
-        font-family: 'Consolas', monospace; font-size: 13px; white-space: pre-wrap; 
-        max-height: 400px; overflow-y: auto; 
+        display: none; 
+        background: var(--bg); 
+        border: 1px solid var(--border); 
+        padding: 20px; 
+        border-radius: 12px; 
+        color: var(--text); 
+        font-family: 'JetBrains Mono', monospace; 
+        font-size: 13px; 
+        line-height: 1.6;
+        white-space: pre-wrap; 
+        max-height: 400px; 
+        overflow-y: auto; 
+        margin-top: 10px;
     }
+    
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb { background: var(--border-focus); border-radius: 4px; }
 </style>
 </head>
 <body>
 
 <div class="container">
-    <!-- Upload Button -->
-    <input type="file" id="fileInput" style="display:none" onchange="loadFile(event)">
-    <button class="upload-btn" onclick="document.getElementById('fileInput').click()">UPLOAD FILE (.lua)</button>
-
-    <!-- Input -->
-    <textarea id="codeInput" placeholder="-- Paste your Lua code here..."></textarea>
-
-    <!-- Mode & Obfuscate -->
-    <div class="mode-container">
-        <select id="modeSelect">
-            <option value="v1.1">Mode: v1.1 (Basic)</option>
-            <option value="v1.2">Mode: v1.2 (Advanced)</option>
-            <option value="v1.3" selected>Mode: v1.3 (Maximum)</option>
-        </select>
+    <div class="header">
+        <h1>MARAWAN'S OBFUSCATOR</h1>
+        <p>Ultimate Roblox Lua Protection Engine</p>
     </div>
-    
-    <button class="obf-btn" id="btnObf" onclick="obfuscate()">OBFUSCATE</button>
 
-    <!-- Output -->
-    <div class="output-box" id="outputBox"></div>
+    <div class="card">
+        <input type="file" id="fileInput" style="display:none" onchange="loadFile(event)">
+        <button class="upload-btn" onclick="document.getElementById('fileInput').click()">
+            <span>📁</span> Upload .lua file (or paste below)
+        </button>
+
+        <textarea id="codeInput" placeholder="-- Paste your Roblox Lua script here..." spellcheck="false"></textarea>
+
+        <div class="controls">
+            <div class="select-wrapper">
+                <select id="modeSelect">
+                    <option value="v1.1">Mode: v1.1 (Basic)</option>
+                    <option value="v1.2">Mode: v1.2 (Advanced)</option>
+                    <option value="v1.3" selected>Mode: v1.3 (Maximum - Anti-AI)</option>
+                </select>
+            </div>
+            <button class="obf-btn" id="btnObf" onclick="obfuscate()">OBFUSCATE</button>
+        </div>
+
+        <div class="output-box" id="outputBox"></div>
+    </div>
 </div>
 
 <script>
@@ -370,7 +524,7 @@ async function obfuscate() {
     btn.innerText = "OBFUSCATING...";
     outBox.style.display = "block";
     outBox.innerText = "Processing and encrypting...\nPlease wait.";
-    outBox.style.color = "#fff";
+    outBox.style.color = "var(--text-muted)";
 
     try {
         const res = await fetch('/protect', {
@@ -382,12 +536,11 @@ async function obfuscate() {
 
         if (data.error) {
             outBox.innerText = "ERROR: " + data.error;
-            outBox.style.color = "#ff4444";
+            outBox.style.color = "var(--error)";
         } else {
             outBox.innerText = data.report;
-            outBox.style.color = "#00ff00";
+            outBox.style.color = "var(--success)";
             
-            // Auto-download file
             const blob = new Blob([data.obfuscated], {type: 'text/plain'});
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -400,7 +553,7 @@ async function obfuscate() {
         }
     } catch (e) {
         outBox.innerText = "Network Error: " + e.message;
-        outBox.style.color = "#ff4444";
+        outBox.style.color = "var(--error)";
     } finally {
         btn.disabled = false;
         btn.innerText = "OBFUSCATE";
@@ -425,10 +578,7 @@ def protect():
         if not code.strip():
             return jsonify({'error': 'Empty code.'}), 400
 
-        # 1. Analyze
         analysis = analyze_code(code)
-
-        # 2. Encrypt based on mode
         cipher = generate_cipher()
         
         if mode == 'v1.1':
@@ -438,7 +588,6 @@ def protect():
         else:
             obf_lua = build_v1_3(code, cipher)
 
-        # 3. Build Report
         report = []
         report.append("=== MARAWAN'S OBFUSCATOR ===")
         report.append(f"Mode     : {mode.upper()}")
