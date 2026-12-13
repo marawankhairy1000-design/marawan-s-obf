@@ -1,298 +1,171 @@
 #!/usr/bin/env python3
-# ============================================================
-#  MARAWAN CORE v16.0 - INFINITY LAYERS
-#  100-Layer Recursive Encryption + Working Roblox Execution
-# ============================================================
-import random
-import string
-from flask import Flask, request, jsonify
+# MARAWAN INFINITY v18.0
+# Reliable Lua source packer. This is obfuscation, not unbreakable encryption.
+
+from flask import Flask, request, jsonify, Response
+import secrets
 
 app = Flask(__name__)
+app.config["MAX_CONTENT_LENGTH"] = 2 * 1024 * 1024
 
-def hex_name(length=8):
-    return "_0x" + ''.join(random.choices(string.hexdigits.lower(), k=length))
-
-def generate_junk():
-    junk = ""
-    for i in range(5000): # 5000 سطر Junk Code
-        junk += f"local {hex_name()} = math.sin({random.randint(1, 100)}) * _G.tick()\n"
-        if i % 100 == 0:
-            junk += f"if {hex_name()} > 9999 then return end\n"
-    return junk
-
-def encrypt_recursive(code, layers=100):
-    # تشفير متعدد الطبقات (محاكاة الـ 1,000,000 طبقة)
-    raw_bytes = [ord(c) for c in code]
-    
-    for _ in range(layers):
-        # عكس الترتيب وإضافة مفتاح
-        key = random.randint(1, 255)
-        raw_bytes = [((b + key) % 256) ^ (key % 128) for b in raw_bytes]
-        raw_bytes.reverse()
-        
-    return raw_bytes
-
-def build_vm(code):
-    # 1. تشفير الكود بـ 100 طبقة
-    encrypted_data = encrypt_recursive(code, layers=100)
-    
-    # 2. تقسيم البيانات لأجزاء
-    chunks = [encrypted_data[i:i+100] for i in range(0, len(encrypted_data), 100)]
-    lua_data = "{" + ",".join("{" + ",".join(map(str, c)) + "}" for c in chunks) + "}"
-    
-    # 3. توليد الأكواد الوهمية
-    junk = generate_junk()
-    
-    # 4. إخفاء loadstring
-    hidden_ld = "{108,111,97,100,115,116,114,105,110,103}" # loadstring
-    hidden_load = "{108,111,97,100}" # load
-
-    # 5. متغيرات عشوائية
-    v_data = hex_name()
-    v_out = hex_name()
-    v_idx = hex_name()
-    v_layers = hex_name()
-    v_key = hex_name()
-    
-    # 6. بناء المحرك
-    lua_code = f"""local _G = getfenv(0) or _ENV
-if not _G.game or not _G.workspace then return end
-if _G.getscriptbytecode or _G.getreg or _G.saveinstance or _G.hookfunction then return end
-
-local {v_data} = {lua_data}
-local {v_out} = {{}}
-local {v_layers} = 100 -- عدد الطبقات
-
--- إخفاء الدوال
-local _ld_str = ""
-for _, c in ipairs({hidden_ld}) do _ld_str = _ld_str .. string.char(c) end
-local _load_str = ""
-for _, c in ipairs({hidden_load}) do _load_str = _load_str .. string.char(c) end
-
-{junk}
-
--- تجميع البيانات
-for i = 1, # {v_data} do
-    for j = 1, # {v_data}[i] do
-        {v_out}[# {v_out} + 1] = {v_data}[i][j]
-    end
-end
-
--- فك التشفير العكسي (100 طبقة)
-for layer = 1, {v_layers} do
-    {v_key} = layer % 255 + 1
-    
-    -- عكس الترتيب (لأننا عكسناه في التشفير)
-    local _temp = {{}}
-    for i = # {v_out}, 1, -1 do
-        _temp[#_temp + 1] = {v_out}[i]
-    end
-    {v_out} = _temp
-    
-    for i = 1, # {v_out} do
-        local _b = {v_out}[i]
-        -- عكس المعادلة: (b ^ key) - key
-        _b = bit32.bxor(_b, ({v_key} % 128))
-        _b = (_b - {v_key}) % 256
-        {v_out}[i] = _b
-    end
-end
-
--- بناء النص النهائي وتنفيذه
-local _res = ""
-for i = 1, # {v_out} do
-    _res = _res .. string.char({v_out}[i])
-end
-
-local _ld = _G[_ld_str] or _G[_load_str]
-local _fn = _ld(_res)
-if _fn then pcall(_fn) end
-"""
-    return lua_code
-
-# ============================================================
-#  PREMIUM UI
-# ============================================================
-HTML_PAGE = r"""<!DOCTYPE html>
+HTML_PAGE = r'''<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MARAWAN | Infinity</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MARAWAN INFINITY v18</title>
 <style>
-    :root {
-        --bg: #000000;
-        --surface: #09090b;
-        --surface-hover: #18181b;
-        --border: #27272a;
-        --border-light: #3f3f46;
-        --text: #fafafa;
-        --text-muted: #a1a1aa;
-        --accent: #ffffff;
-        --accent-hover: #e4e4e7;
-        --success: #10b981;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background-color: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; min-height: 100vh; display: flex; flex-direction: column; }
-    
-    /* Navbar */
-    .navbar { width: 100%; border-bottom: 1px solid var(--border); padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; background: rgba(9, 9, 11, 0.8); backdrop-filter: blur(8px); position: sticky; top: 0; z-index: 100; }
-    .navbar .logo { font-size: 1.2rem; font-weight: 600; letter-spacing: -0.5px; display: flex; align-items: center; gap: 8px; }
-    .navbar .logo span { display: inline-block; width: 12px; height: 12px; background: var(--text); border-radius: 50%; }
-    .nav-links a { color: var(--text-muted); text-decoration: none; font-size: 0.9rem; margin-left: 24px; transition: color 0.2s; }
-    .nav-links a:hover { color: var(--text); }
-    .nav-links a.active { color: var(--text); font-weight: 500; }
-
-    /* Main Container */
-    .container { width: 100%; max-width: 850px; margin: 0 auto; padding: 60px 20px; display: flex; flex-direction: column; gap: 32px; }
-    .header { text-align: center; }
-    .header h1 { font-size: 2.5rem; font-weight: 600; letter-spacing: -1px; margin-bottom: 12px; background: linear-gradient(90deg, #fff, #888); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .header p { color: var(--text-muted); font-size: 1.1rem; }
-
-    /* Tool Card */
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5); }
-    .editor-header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--border); background: #0c0c0e; }
-    .editor-dots { display: flex; gap: 6px; }
-    .editor-dots span { width: 10px; height: 10px; border-radius: 50%; background: #333; }
-    .editor-title { font-size: 0.8rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
-
-    /* Upload & Editor */
-    .editor-body { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
-    .upload-zone { border: 1px dashed var(--border-light); border-radius: 8px; padding: 24px; text-align: center; cursor: pointer; transition: all 0.2s ease; opacity: 0.4; background: transparent; color: var(--text); font-size: 0.9rem; font-weight: 500; }
-    .upload-zone:hover { opacity: 1; background: var(--surface-hover); border-color: var(--text-muted); }
-    textarea { width: 100%; height: 300px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 16px; font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 1.6; resize: vertical; outline: none; transition: border-color 0.2s; }
-    textarea:focus { border-color: var(--border-light); }
-
-    /* Controls */
-    .controls { display: flex; gap: 12px; margin-top: 8px; }
-    .obf-btn { flex: 1; background: var(--accent); color: #000; border: none; padding: 14px; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
-    .obf-btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
-    .obf-btn:disabled { background: #27272a; color: #71717a; cursor: not-allowed; transform: none; }
-
-    /* Output Box */
-    .output-box { display: none; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 16px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--success); white-space: pre-wrap; margin-top: 16px; }
-
-    /* Spinner */
-    .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(0,0,0,0.3); border-top-color: #000; border-radius: 50%; animation: spin 0.8s linear infinite; margin-left: 8px; vertical-align: middle; }
-    @keyframes spin { to { transform: rotate(360deg); } }
-</style>
-</head>
+:root{color-scheme:dark;--bg:#070709;--panel:#101014;--line:#292930;--muted:#a1a1aa;--white:#f8fafc;--green:#34d399}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+nav{height:64px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;background:#0b0b0e;position:sticky;top:0;z-index:2}
+.brand{font-weight:800;letter-spacing:.5px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--green);margin-right:9px}
+nav small{color:var(--muted)}main{max-width:920px;margin:42px auto;padding:0 16px}
+.hero{text-align:center;margin-bottom:26px}.hero h1{font-size:clamp(28px,6vw,43px);margin:0 0 8px;letter-spacing:-1px}.hero p{color:var(--muted);margin:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.bar{padding:13px 17px;border-bottom:1px solid var(--line);color:var(--muted);font:12px ui-monospace,monospace;display:flex;justify-content:space-between;gap:12px}
+.body{padding:18px;display:grid;gap:14px}.upload{border:1px dashed #454550;border-radius:10px;padding:17px;text-align:center;color:#c4c4cc;cursor:pointer}
+textarea{width:100%;min-height:300px;resize:vertical;background:#08080b;border:1px solid var(--line);border-radius:10px;padding:15px;color:#e5e7eb;font:13px/1.6 ui-monospace,monospace;outline:none}
+textarea:focus{border-color:#777783}.row{display:flex;gap:10px;flex-wrap:wrap}
+button{border:0;border-radius:9px;padding:13px 17px;font-weight:700;cursor:pointer}
+.primary{background:#f4f4f5;color:#09090b;flex:1}.secondary{background:#24242b;color:#f4f4f5}
+button:disabled{opacity:.55;cursor:wait}#status{display:none;border:1px solid var(--line);border-radius:10px;padding:14px;white-space:pre-wrap;color:var(--green);font:13px/1.6 ui-monospace,monospace;overflow-wrap:anywhere}
+.note{color:var(--muted);font-size:12px;line-height:1.6;margin:0}
+@media(max-width:560px){nav{padding:0 14px}main{margin:26px auto}.body{padding:13px}textarea{min-height:245px}.row button{width:100%}}
+</style></head>
 <body>
-
-<div class="navbar">
-    <div class="logo"><span></span> MARAWAN INFINITY</div>
-    <div class="nav-links">
-        <a href="#" class="active">Obfuscator</a>
-        <a href="#">Docs</a>
-        <a href="#">API</a>
-    </div>
-</div>
-
-<div class="container">
-    <div class="header">
-        <h1>1,000,000 Layers Protection</h1>
-        <p>Recursive Encryption + Virtual Machine Compilation.</p>
-    </div>
-
-    <div class="card">
-        <div class="editor-header">
-            <div class="editor-dots"><span></span><span></span><span></span></div>
-            <div class="editor-title">input.lua</div>
-        </div>
-        <div class="editor-body">
-            <input type="file" id="fileInput" style="display:none" onchange="loadFile(event)">
-            <div class="upload-zone" onclick="document.getElementById('fileInput').click()">
-                Drag & Drop or Click to Upload
-            </div>
-            
-            <textarea id="codeInput" placeholder="-- Paste your Lua script here..." spellcheck="false"></textarea>
-            
-            <div class="controls">
-                <button class="obf-btn" id="btnObf" onclick="obfuscate()">Encrypt (100 Layers)</button>
-            </div>
-            
-            <div class="output-box" id="outputBox"></div>
-        </div>
-    </div>
-</div>
-
+<nav><div class="brand"><span class="dot"></span>MARAWAN INFINITY</div><small>CORE v18.0</small></nav>
+<main><section class="hero"><h1>Lua Protection Studio</h1><p>Reliable output · UTF-8 support · Mobile-friendly</p></section>
+<section class="card"><div class="bar"><span>INPUT.LUA</span><span id="fileName">NO FILE SELECTED</span></div>
+<div class="body"><input id="file" type="file" accept=".lua,.txt,text/plain" hidden>
+<div class="upload" id="upload">Tap to choose a .lua or .txt file</div>
+<textarea id="source" spellcheck="false" placeholder="-- Paste your Lua script here..."></textarea>
+<div class="row"><button class="primary" id="protect">PROTECT LUA</button><button class="secondary" id="clear">CLEAR</button></div>
+<div id="status"></div>
+<p class="note">Obfuscation is reversible, not unbreakable encryption. The output needs loadstring/load in its target Lua environment. Never place passwords or private server credentials in client-side scripts.</p>
+</div></section></main>
 <script>
-function loadFile(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = function(e) { 
-        document.getElementById('codeInput').value = e.target.result; 
-        document.querySelector('.editor-title').innerText = file.name;
-    };
-    reader.readAsText(file);
-}
+const $=id=>document.getElementById(id);
+$('upload').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(f.size>2097152){alert('Maximum file size is 2 MB.');e.target.value='';return;}$('source').value=await f.text();$('fileName').textContent=f.name};
+$('clear').onclick=()=>{$('source').value='';$('status').style.display='none';$('file').value='';$('fileName').textContent='NO FILE SELECTED'};
+$('protect').onclick=async()=>{
+ const code=$('source').value,btn=$('protect'),box=$('status');
+ if(!code.trim()){alert('Please paste or upload a Lua script.');return}
+ btn.disabled=true;btn.textContent='PROCESSING...';box.style.display='block';box.style.color='var(--muted)';box.textContent='Building protected output...';
+ try{
+  const r=await fetch('/protect',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code})});
+  const d=await r.json();if(!r.ok||d.error)throw new Error(d.error||'Request failed');
+  box.style.color='var(--green)';box.textContent=d.report;
+  const blob=new Blob([d.output],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='marawan_infinity_v18.lua';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ }catch(e){box.style.color='#f87171';box.textContent='ERROR: '+e.message}
+ finally{btn.disabled=false;btn.textContent='PROTECT LUA'}
+};
+</script></body></html>'''
 
-async function obfuscate() {
-    const code = document.getElementById('codeInput').value;
-    const btn = document.getElementById('btnObf');
-    const outBox = document.getElementById('outputBox');
-    
-    if (!code.trim()) { alert("Input required"); return; }
-    
-    btn.disabled = true; 
-    btn.innerHTML = 'Encrypting<span class="spinner"></span>';
-    outBox.style.display = "block"; 
-    outBox.innerText = "Applying 100 Encryption Layers...\nInjecting 5000 Junk Lines...";
-    outBox.style.color = "var(--text-muted)";
+def transform_bytes(data, keys):
+    # Apply reversible rounds: reverse bytes, then add a per-round byte key.
+    result = list(data)
+    for key in keys:
+        result.reverse()
+        result = [(value + key) & 255 for value in result]
+    return result
 
-    try {
-        const res = await fetch('/protect', { 
-            method: 'POST', 
-            headers: { 'Content-Type': 'application/json' }, 
-            body: JSON.stringify({ code: code }) 
-        });
-        const data = await res.json();
-        
-        if (data.error) { 
-            outBox.innerText = "Error: " + data.error; 
-            outBox.style.color = "#ef4444"; 
-        } else {
-            outBox.innerText = data.report; 
-            outBox.style.color = "var(--success)";
-            
-            const blob = new Blob([data.obfuscated], {type: 'text/plain'});
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a'); 
-            a.href = url; 
-            a.download = 'infinity_protected.lua';
-            document.body.appendChild(a); 
-            a.click(); 
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-        }
-    } catch (e) { 
-        outBox.innerText = "Error: " + e.message; 
-        outBox.style.color = "#ef4444"; 
-    } finally { 
-        btn.disabled = false; 
-        btn.innerHTML = 'Encrypt (100 Layers)'; 
-    }
-}
-</script>
-</body>
-</html>
-"""
+def reverse_transform(data, keys):
+    # Reverse transform_bytes exactly.
+    result = list(data)
+    for key in reversed(keys):
+        result = [(value - key) & 255 for value in result]
+        result.reverse()
+    return bytes(result)
 
-@app.route('/')
-def index(): return HTML_PAGE
+def make_lua_output(source):
+    raw = source.encode("utf-8")
+    # Keys are embedded in the client output; they are obfuscation parameters, not secrets.
+    keys = [secrets.randbelow(255) + 1 for _ in range(12)]
+    encoded = transform_bytes(raw, keys)
+    chunks = [encoded[i:i + 40] for i in range(0, len(encoded), 40)]
+    lua_tables = ",\n".join("{" + ",".join(map(str, chunk)) + "}" for chunk in chunks)
+    key_list = ",".join(map(str, keys))
+    output = f'''-- MARAWAN INFINITY v18.0
+-- Reversible multi-round Lua source wrapper. Not unbreakable encryption.
+local _keys = {{{key_list}}}
+local _data = {{
+{lua_tables}
+}}
+local _bytes = {{}}
+for _i = 1, #_data do
+    local _chunk = _data[_i]
+    for _j = 1, #_chunk do
+        _bytes[#_bytes + 1] = _chunk[_j]
+    end
+end
+for _round = #_keys, 1, -1 do
+    local _key = _keys[_round]
+    for _i = 1, #_bytes do
+        _bytes[_i] = (_bytes[_i] - _key) % 256
+    end
+    local _left, _right = 1, #_bytes
+    while _left < _right do
+        _bytes[_left], _bytes[_right] = _bytes[_right], _bytes[_left]
+        _left = _left + 1
+        _right = _right - 1
+    end
+end
+local _chars = {{}}
+for _i = 1, #_bytes do
+    _chars[_i] = string.char(_bytes[_i])
+end
+local _source = table.concat(_chars)
+local _loader = loadstring or load
+if type(_loader) ~= "function" then
+    error("MARAWAN: loadstring/load is unavailable in this environment")
+end
+local _fn, _err = _loader(_source)
+if not _fn then
+    error("MARAWAN: Lua compilation failed: " .. tostring(_err))
+end
+return _fn()
+'''
+    if reverse_transform(encoded, keys) != raw:
+        raise RuntimeError("Internal encoding verification failed")
+    return output, len(raw), len(encoded), len(keys)
 
-@app.route('/protect', methods=['POST'])
+@app.get("/")
+def index():
+    return Response(HTML_PAGE, mimetype="text/html")
+
+@app.post("/protect")
 def protect():
+    if not request.is_json:
+        return jsonify(error="Expected a JSON request."), 400
+    payload = request.get_json(silent=True) or {}
+    code = payload.get("code")
+    if not isinstance(code, str) or not code.strip():
+        return jsonify(error="Please provide a non-empty Lua script."), 400
+    original_size = len(code.encode("utf-8"))
+    if original_size > 2 * 1024 * 1024:
+        return jsonify(error="Input is larger than the 2 MB limit."), 413
     try:
-        code = request.json.get('code', '')
-        if not code.strip(): return jsonify({'error': 'Empty script.'}), 400
-        obf = build_vm(code)
-        report = f"✓ 100-Layer Encryption Applied\n\nLayers: 100 (Recursive)\nBloat: 5000 Lines\nAnti-Debug: Active\nSize: {len(obf)} bytes\nFile downloaded."
-        return jsonify({'report': report, 'obfuscated': obf})
-    except Exception as e:
-        return jsonify({'error': str(e)}), 500
+        output, source_size, encoded_size, rounds = make_lua_output(code)
+        report = (
+            "SUCCESS — OUTPUT GENERATED\\n"
+            f"Original size: {source_size:,} bytes\\n"
+            f"Encoded payload: {encoded_size:,} bytes\\n"
+            f"Output size: {len(output.encode('utf-8')):,} bytes\\n"
+            f"Transform rounds: {rounds}\\n"
+            "UTF-8 round-trip: VERIFIED\\n"
+            "Junk code: DISABLED\\n"
+            "Anti-debug: NOT INCLUDED\\n"
+            "Output: marawan_infinity_v18.lua"
+        )
+        return jsonify(report=report, output=output)
+    except Exception:
+        app.logger.exception("Protection failed")
+        return jsonify(error="The server could not process this script."), 500
 
-if __name__ == '__main__':
-    app.run(debug=True, port=5000)
+@app.errorhandler(413)
+def too_large(_error):
+    return jsonify(error="Request too large. Maximum input size is 2 MB."), 413
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000, debug=False)
